@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VND to USD to EUR to CNY - Live Converter</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --card: #121821;
+      --muted: #9fb0c0;
+      --text: #e9f0f6;
+      --accent: #4da3ff;
+      --border: #1f2a37;
+      --danger: #ff6b6b;
+      --pass: #7fdc82;
+      --warn: #ffd166;
+      --chip: rgba(255, 255, 255, 0.06);
+    }
+
+    html,
+    body {
+      min-height: 100%;
+    }
+
+    body {
+      margin: 0;
+      font: 16px/1.45 system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      background: radial-gradient(1200px 800px at 80% -10%, #172233, var(--bg));
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      transition: background 300ms ease, color 300ms ease;
+    }
+
+    .wrap {
+      width: min(1180px, 100%);
+    }
+
+    .title {
+      font-size: clamp(22px, 3vw, 30px);
+      font-weight: 700;
+      letter-spacing: 0;
+      margin: 0 0 12px;
+    }
+
+    .subtitle {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      padding: 18px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 720px) {
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 1040px) {
+      .grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .field {
+      position: relative;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 14px 10px;
+    }
+
+    .label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .cc {
+      font-size: 12px;
+      padding: 2px 8px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--chip);
+      color: var(--text);
+    }
+
+    .input {
+      width: 100%;
+      box-sizing: border-box;
+      font-size: clamp(18px, 3.4vw, 28px);
+      font-weight: 700;
+      color: var(--text);
+      background: transparent;
+      border: none;
+      outline: none;
+      letter-spacing: 0;
+    }
+
+    .hint {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      min-height: 18px;
+    }
+
+    .calc {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .calc-input {
+      flex: 1 1 160px;
+      min-width: 160px;
+      background: var(--chip);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 8px 10px;
+      font-weight: 600;
+    }
+
+    .calc-out {
+      min-width: 90px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      color: var(--muted);
+      overflow-wrap: anywhere;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+
+    button:hover {
+      border-color: #2b3a4b;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    summary:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .chip-btn {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--chip);
+      border: 1px solid var(--border);
+    }
+
+    .chip-btn:hover {
+      filter: brightness(1.1);
+    }
+
+    .applied {
+      color: var(--pass);
+      font-size: 12px;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .applied.show {
+      opacity: 1;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .left {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .fine {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .error,
+    .t-fail {
+      color: var(--danger);
+      font-weight: 700;
+    }
+
+    .rates {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    details {
+      margin-top: 14px;
+    }
+
+    summary {
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .tests {
+      margin-top: 8px;
+      font-size: 13px;
+    }
+
+    .t-pass {
+      color: var(--pass);
+      font-weight: 700;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    body.ariana {
+      --bg: #ffeaf4;
+      --card: #fff5fa;
+      --border: #ffd0e6;
+      --text: #5b1840;
+      --muted: #a14a79;
+      --accent: #ff6fb3;
+      --chip: rgba(255, 112, 179, 0.12);
+      background: radial-gradient(1200px 800px at 80% -10%, #ffd7ea, var(--bg));
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial;
+    }
+
+    body.ariana::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.25;
+      background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="%23ff8ec4"/><stop offset="100%" stop-color="%23ffb3d6"/></linearGradient></defs><g fill="url(%23g)" opacity="0.8"><path d="M60 35c-8-13-27-13-35 0-10 17 7 33 35 55 28-22 45-38 35-55-8-13-27-13-35 0z"/></g></svg>');
+      background-size: 140px 140px;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1 class="title">VND to USD to EUR to CNY - Live Converter</h1>
+    <p class="subtitle">Type in <strong>any</strong> box and the other three update in real time. Mini calculators are built in for quick adjustments.</p>
+
+    <section class="card" aria-label="Currency converter">
+      <div class="grid" role="group" aria-label="Currency inputs">
+        <div class="field" data-id="eur">
+          <div class="label" id="label-eur"><span class="cc">EUR</span> <span>Euro</span></div>
+          <input id="eur" class="input" type="text" inputmode="decimal" placeholder="0.00" aria-labelledby="label-eur" />
+          <div class="hint" id="eurHint">1 EUR = ...</div>
+          <div class="calc" data-for="eur">
+            <input class="calc-input" placeholder="e.g., 1,200 - 85.5 or +2" aria-label="EUR calculator" />
+            <button type="button" class="chip-btn calc-eval" title="Evaluate">=</button>
+            <span class="calc-out mono" aria-live="polite"></span>
+            <button type="button" class="chip-btn calc-apply" title="Seed editor with current EUR">Use up</button>
+            <button type="button" class="chip-btn calc-copy" title="Copy EUR or result">Copy</button>
+            <span class="applied">Applied</span>
+          </div>
+        </div>
+
+        <div class="field" data-id="usd">
+          <div class="label" id="label-usd"><span class="cc">USD</span> <span>US Dollar</span></div>
+          <input id="usd" class="input" type="text" inputmode="decimal" placeholder="0.00" aria-labelledby="label-usd" />
+          <div class="hint" id="usdHint">1 USD = ...</div>
+          <div class="calc" data-for="usd">
+            <input class="calc-input" placeholder="e.g., 58 * 1.5 or *1.1" aria-label="USD calculator" />
+            <button type="button" class="chip-btn calc-eval" title="Evaluate">=</button>
+            <span class="calc-out mono" aria-live="polite"></span>
+            <button type="button" class="chip-btn calc-apply" title="Seed editor with current USD">Use up</button>
+            <button type="button" class="chip-btn calc-copy" title="Copy USD or result">Copy</button>
+            <span class="applied">Applied</span>
+          </div>
+        </div>
+
+        <div class="field" data-id="cny">
+          <div class="label" id="label-cny"><span class="cc">CNY</span> <span>Chinese Yuan</span></div>
+          <input id="cny" class="input" type="text" inputmode="decimal" placeholder="0.00" aria-labelledby="label-cny" />
+          <div class="hint" id="cnyHint">1 CNY = ...</div>
+          <div class="calc" data-for="cny">
+            <input class="calc-input" placeholder="e.g., 320 + 18.5 or *1.1" aria-label="CNY calculator" />
+            <button type="button" class="chip-btn calc-eval" title="Evaluate">=</button>
+            <span class="calc-out mono" aria-live="polite"></span>
+            <button type="button" class="chip-btn calc-apply" title="Seed editor with current CNY">Use up</button>
+            <button type="button" class="chip-btn calc-copy" title="Copy CNY or result">Copy</button>
+            <span class="applied">Applied</span>
+          </div>
+        </div>
+
+        <div class="field" data-id="vnd">
+          <div class="label" id="label-vnd"><span class="cc">VND</span> <span>Vietnamese Dong</span></div>
+          <input id="vnd" class="input" type="text" inputmode="text" placeholder="0" aria-labelledby="label-vnd" />
+          <div class="hint" id="vndHint">1 VND = ...</div>
+          <div class="calc" data-for="vnd">
+            <input class="calc-input" placeholder="e.g., 250k + 1.2M - 30k or +25k" aria-label="VND calculator, supports k and M" />
+            <button type="button" class="chip-btn calc-eval" title="Evaluate">=</button>
+            <span class="calc-out mono" aria-live="polite"></span>
+            <button type="button" class="chip-btn calc-apply" title="Seed editor with current VND">Use up</button>
+            <button type="button" class="chip-btn calc-copy" title="Copy VND or result">Copy</button>
+            <span class="applied">Applied</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="left">
+          <button id="refresh" type="button">Refresh rates</button>
+          <button id="clear" type="button">Clear</button>
+          <button id="test" type="button">Run tests</button>
+        </div>
+        <div class="left">
+          <button id="arianaToggle" type="button">Ariana mode</button>
+        </div>
+        <div class="fine" id="status">Loading latest rates...</div>
+      </div>
+
+      <div class="rates" id="ratesLine" aria-live="polite"></div>
+
+      <details>
+        <summary>Self-check log</summary>
+        <div class="tests" id="tests"></div>
+      </details>
+    </section>
+  </main>
+
+  <script>
+    const els = {
+      eur: document.getElementById("eur"),
+      usd: document.getElementById("usd"),
+      cny: document.getElementById("cny"),
+      vnd: document.getElementById("vnd"),
+      status: document.getElementById("status"),
+      ratesLine: document.getElementById("ratesLine"),
+      eurHint: document.getElementById("eurHint"),
+      usdHint: document.getElementById("usdHint"),
+      cnyHint: document.getElementById("cnyHint"),
+      vndHint: document.getElementById("vndHint"),
+      tests: document.getElementById("tests"),
+      arianaToggle: document.getElementById("arianaToggle")
+    };
+
+    let updating = false;
+    let rates = { EUR_USD: null, EUR_CNY: null, EUR_VND: null, asOf: null, source: null };
+
+    const fmtNum = (n, f = 2) => (typeof n === "number" && isFinite(n)) ? n.toFixed(f) : "";
+    const parseNum = (s) => {
+      if (typeof s !== "string") return Number(s) || 0;
+      const t = s.replace(/[$\u20ac\u00a5\uffe5,\s]/g, "");
+      const v = parseFloat(t);
+      return isNaN(v) ? 0 : v;
+    };
+    const parseVND = (s) => {
+      if (typeof s !== "string") return Number(s) || 0;
+      const t = s.trim().toLowerCase();
+      const mult = t.endsWith("m") ? 1e6 : t.endsWith("k") ? 1e3 : 1;
+      const base = mult === 1 ? t : t.slice(0, -1);
+      const n = parseFloat(base.replace(/[\s,]/g, ""));
+      return isNaN(n) ? 0 : n * mult;
+    };
+    const formatVND = (n) => {
+      if (typeof n !== "number" || !isFinite(n)) return "";
+      const a = Math.abs(n);
+      if (a >= 1e6) return (n / 1e6).toFixed(2).replace(/\.00$/, "") + "M";
+      if (a >= 1e3) return (n / 1e3).toFixed(2).replace(/\.00$/, "") + "k";
+      return Math.round(n).toString();
+    };
+
+    function recalcFrom(src) {
+      if (!rates.EUR_USD || !rates.EUR_CNY || !rates.EUR_VND) return;
+      updating = true;
+      const { EUR_USD, EUR_CNY, EUR_VND } = rates;
+      if (src === "eur") {
+        const e = parseNum(els.eur.value);
+        els.usd.value = fmtNum(e * EUR_USD, 2);
+        els.cny.value = fmtNum(e * EUR_CNY, 2);
+        els.vnd.value = formatVND(e * EUR_VND);
+      } else if (src === "usd") {
+        const u = parseNum(els.usd.value);
+        const e = u / EUR_USD;
+        els.eur.value = fmtNum(e, 2);
+        els.cny.value = fmtNum(e * EUR_CNY, 2);
+        els.vnd.value = formatVND(e * EUR_VND);
+      } else if (src === "cny") {
+        const c = parseNum(els.cny.value);
+        const e = c / EUR_CNY;
+        els.eur.value = fmtNum(e, 2);
+        els.usd.value = fmtNum(e * EUR_USD, 2);
+        els.vnd.value = formatVND(e * EUR_VND);
+      } else if (src === "vnd") {
+        const v = parseVND(els.vnd.value);
+        const e = v / EUR_VND;
+        els.eur.value = fmtNum(e, 2);
+        els.usd.value = fmtNum(e * EUR_USD, 2);
+        els.cny.value = fmtNum(e * EUR_CNY, 2);
+      }
+      updating = false;
+    }
+
+    async function fromExchangerateHost() {
+      const res = await fetch("https://api.exchangerate.host/latest?base=EUR&symbols=USD,CNY,VND");
+      if (!res.ok) throw new Error("exchangerate.host HTTP " + res.status);
+      const data = await res.json();
+      if (!data || !data.rates) throw new Error("exchangerate.host:missing");
+      return { EUR_USD: data.rates.USD, EUR_CNY: data.rates.CNY, EUR_VND: data.rates.VND, asOf: data.date, source: "exchangerate.host" };
+    }
+
+    async function fromErApi() {
+      const res = await fetch("https://open.er-api.com/v6/latest/EUR");
+      if (!res.ok) throw new Error("er-api HTTP " + res.status);
+      const data = await res.json();
+      if (!data || data.result !== "success" || !data.rates) throw new Error("er-api:bad");
+      return {
+        EUR_USD: data.rates.USD,
+        EUR_CNY: data.rates.CNY,
+        EUR_VND: data.rates.VND,
+        asOf: new Date(data.time_last_update_utc).toISOString().slice(0, 10),
+        source: "open.er-api.com"
+      };
+    }
+
+    async function fromFrankfurterPartial() {
+      const res = await fetch("https://api.frankfurter.app/latest?from=EUR&to=USD,CNY,VND");
+      if (!res.ok) throw new Error("frankfurter HTTP " + res.status);
+      const data = await res.json();
+      const r = data && data.rates || {};
+      return { EUR_USD: r.USD || null, EUR_CNY: r.CNY || null, EUR_VND: r.VND || null, asOf: data.date, source: "frankfurter.app" };
+    }
+
+    async function fetchRates() {
+      els.status.textContent = "Fetching latest rates...";
+      els.ratesLine.textContent = "";
+      const providers = [fromExchangerateHost, fromErApi, fromFrankfurterPartial];
+      let got = null;
+      const hasAllRates = (r) => !!(r && r.EUR_USD && r.EUR_CNY && r.EUR_VND);
+
+      for (const provider of providers) {
+        try {
+          const r = await provider();
+          if (hasAllRates(r)) {
+            got = r;
+            break;
+          }
+          got = got
+            ? {
+              EUR_USD: got.EUR_USD || r.EUR_USD,
+              EUR_CNY: got.EUR_CNY || r.EUR_CNY,
+              EUR_VND: got.EUR_VND || r.EUR_VND,
+              asOf: got.asOf || r.asOf,
+              source: (got.source || r.source) + " + " + r.source
+            }
+            : r;
+          if (hasAllRates(got)) break;
+        } catch (e) {
+          console.warn("provider fail", e);
+        }
+      }
+
+      if (!hasAllRates(got)) {
+        els.status.innerHTML = '<span class="error">Could not load rates.</span>';
+        els.ratesLine.textContent = "Check your internet connection, then try Refresh rates.";
+        return;
+      }
+
+      rates = got;
+      els.status.textContent = `Rates loaded (${rates.asOf})`;
+      els.eurHint.textContent = `1 EUR = ${(+rates.EUR_USD).toFixed(4)} USD, ${(+rates.EUR_CNY).toFixed(4)} CNY, ${formatVND(+rates.EUR_VND)} VND`;
+      els.usdHint.textContent = `1 USD = ${(1 / +rates.EUR_USD).toFixed(4)} EUR, ${(+rates.EUR_CNY / +rates.EUR_USD).toFixed(4)} CNY, ${formatVND(+rates.EUR_VND / +rates.EUR_USD)} VND`;
+      els.cnyHint.textContent = `1 CNY = ${(1 / +rates.EUR_CNY).toFixed(4)} EUR, ${(+rates.EUR_USD / +rates.EUR_CNY).toFixed(4)} USD, ${formatVND(+rates.EUR_VND / +rates.EUR_CNY)} VND`;
+      els.vndHint.textContent = `1 VND = ${(1 / +rates.EUR_VND).toFixed(8)} EUR, ${(+rates.EUR_CNY / +rates.EUR_VND).toFixed(8)} CNY. Supports k / M`;
+      els.ratesLine.textContent = `Source: ${rates.source}. Refresh whenever you want the latest available quote.`;
+
+      const active = document.activeElement && document.activeElement.id;
+      if (active === "eur" || active === "usd" || active === "cny" || active === "vnd") recalcFrom(active);
+    }
+
+    function safeEval(expr, base = 0, allowSuffix = false) {
+      if (expr == null) expr = "";
+      let s = String(expr).trim();
+      if (!s) return Number(base) || 0;
+      s = s.replace(/[$\u20ac\u00a5\uffe5,]/g, "");
+      s = s.replace(/\b(this|me|self|base|curr|value|x)\b/gi, String(base));
+      if (/^[+\-*/]/.test(s)) s = String(base) + s;
+      if (allowSuffix) {
+        s = s.replace(/(\d+(?:\.\d+)?)\s*[kK]\b/g, (_, n) => String(parseFloat(n) * 1000));
+        s = s.replace(/(\d+(?:\.\d+)?)\s*[mM]\b/g, (_, n) => String(parseFloat(n) * 1000000));
+      }
+
+      const tokens = [];
+      const re = /\s*([0-9]+(?:\.[0-9]+)?|[()+\-*/])\s*/g;
+      let m;
+      let idx = 0;
+      while ((m = re.exec(s))) {
+        if (m.index !== idx) return NaN;
+        tokens.push(m[1]);
+        idx = re.lastIndex;
+      }
+      if (idx !== s.length) return NaN;
+
+      const prec = { "+": 1, "-": 1, "*": 2, "/": 2 };
+      const out = [];
+      const ops = [];
+      for (const t of tokens) {
+        if (/^[0-9]/.test(t)) out.push(parseFloat(t));
+        else if (t in prec) {
+          while (ops.length && ops[ops.length - 1] in prec && prec[ops[ops.length - 1]] >= prec[t]) out.push(ops.pop());
+          ops.push(t);
+        } else if (t === "(") ops.push(t);
+        else if (t === ")") {
+          while (ops.length && ops[ops.length - 1] !== "(") out.push(ops.pop());
+          if (!ops.length) return NaN;
+          ops.pop();
+        } else return NaN;
+      }
+      while (ops.length) {
+        const op = ops.pop();
+        if (op === "(") return NaN;
+        out.push(op);
+      }
+
+      const st = [];
+      for (const t of out) {
+        if (typeof t === "number") st.push(t);
+        else {
+          const b = st.pop();
+          const a = st.pop();
+          if (a == null || b == null) return NaN;
+          let v;
+          if (t === "+") v = a + b;
+          else if (t === "-") v = a - b;
+          else if (t === "*") v = a * b;
+          else if (t === "/") v = b === 0 ? NaN : a / b;
+          else return NaN;
+          st.push(v);
+        }
+      }
+      return (st.length === 1 && isFinite(st[0])) ? st[0] : NaN;
+    }
+
+    async function tryCopy(text) {
+      const str = String(text ?? "");
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(str);
+          return true;
+        }
+      } catch {}
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = str;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "0";
+        ta.style.left = "0";
+        ta.style.width = "2px";
+        ta.style.height = "2px";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        if (ok) return true;
+      } catch {}
+      return false;
+    }
+
+    function initCalculators() {
+      document.querySelectorAll(".calc").forEach((box) => {
+        const id = box.getAttribute("data-for");
+        const inp = box.querySelector(".calc-input");
+        const out = box.querySelector(".calc-out");
+        const btnEq = box.querySelector(".calc-eval");
+        const btnUse = box.querySelector(".calc-apply");
+        const btnCopy = box.querySelector(".calc-copy");
+        const tick = box.querySelector(".applied");
+        const allowSuffix = id === "vnd";
+        let lastResult = NaN;
+
+        const base = () => id === "eur" ? parseNum(els.eur.value || "0") : id === "usd" ? parseNum(els.usd.value || "0") : id === "cny" ? parseNum(els.cny.value || "0") : parseVND(els.vnd.value || "0");
+        const show = (v) => {
+          if (Number.isNaN(v)) {
+            out.textContent = "Invalid";
+            out.title = "Invalid expression";
+            return;
+          }
+          out.title = "";
+          out.textContent = id === "vnd" ? formatVND(v) : fmtNum(v, 2);
+        };
+        const evaluate = () => {
+          lastResult = safeEval(inp.value, base(), allowSuffix);
+          show(lastResult);
+          return lastResult;
+        };
+        const apply = (v) => {
+          if (Number.isNaN(v)) return;
+          if (id === "eur") {
+            els.eur.value = fmtNum(v, 2);
+            recalcFrom("eur");
+          } else if (id === "usd") {
+            els.usd.value = fmtNum(v, 2);
+            recalcFrom("usd");
+          } else if (id === "cny") {
+            els.cny.value = fmtNum(v, 2);
+            recalcFrom("cny");
+          } else {
+            els.vnd.value = formatVND(v);
+            recalcFrom("vnd");
+          }
+          tick.classList.add("show");
+          setTimeout(() => tick.classList.remove("show"), 700);
+        };
+
+        btnEq.addEventListener("click", (e) => {
+          e.preventDefault();
+          evaluate();
+        });
+        btnUse.addEventListener("click", (e) => {
+          e.preventDefault();
+          const seedNum = base();
+          inp.value = id === "vnd" ? String(Math.round(seedNum)) : fmtNum(seedNum, 2);
+          inp.focus();
+          inp.setSelectionRange(inp.value.length, inp.value.length);
+          lastResult = seedNum;
+          show(lastResult);
+        });
+        inp.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            apply(evaluate());
+          }
+        });
+        btnCopy.addEventListener("click", async (e) => {
+          e.preventDefault();
+          const text = !Number.isNaN(lastResult)
+            ? (id === "vnd" ? String(Math.round(lastResult)) : fmtNum(lastResult, 2))
+            : (id === "vnd" ? String(parseVND(els.vnd.value || "0")) : String(id === "eur" ? els.eur.value : id === "usd" ? els.usd.value : els.cny.value));
+          const ok = await tryCopy(text);
+          btnCopy.textContent = ok ? "Copied!" : "Copy failed";
+          setTimeout(() => btnCopy.textContent = "Copy", 900);
+        });
+      });
+    }
+
+    function logTest(ok, msg) {
+      const div = document.createElement("div");
+      div.className = ok ? "t-pass" : "t-fail";
+      div.textContent = (ok ? "PASS " : "FAIL ") + msg;
+      els.tests.appendChild(div);
+    }
+
+    function clearTests() {
+      els.tests.innerHTML = "";
+    }
+
+    function runTests() {
+      clearTests();
+      if (!rates.EUR_USD || !rates.EUR_CNY || !rates.EUR_VND) {
+        logTest(false, "Rates not loaded");
+        return;
+      }
+      const tol = 1e-9;
+      const e0 = 123.45;
+      const usd = e0 * rates.EUR_USD;
+      logTest(Math.abs((usd / rates.EUR_USD) - e0) < tol, "EUR to USD round-trip");
+      const v = e0 * rates.EUR_VND;
+      logTest(Math.abs((v / rates.EUR_VND) - e0) < tol, "EUR to VND round-trip");
+      const cny = e0 * rates.EUR_CNY;
+      logTest(Math.abs((cny / rates.EUR_CNY) - e0) < tol, "EUR to CNY round-trip");
+      logTest(safeEval("250k + 1.2M - 30k", 0, true) === 1420000, "VND calculator suffixes");
+      logTest(safeEval("+2", 5, false) === 7, "Relative calculator input");
+    }
+
+    ["eur", "usd", "cny", "vnd"].forEach((id) => {
+      els[id].addEventListener("input", () => {
+        if (!updating) recalcFrom(id);
+      });
+      els[id].addEventListener("focus", (e) => e.target.select());
+    });
+    document.getElementById("refresh").addEventListener("click", fetchRates);
+    document.getElementById("clear").addEventListener("click", () => {
+      els.eur.value = "";
+      els.usd.value = "";
+      els.cny.value = "";
+      els.vnd.value = "";
+      document.querySelectorAll(".calc-input").forEach((inp) => inp.value = "");
+      document.querySelectorAll(".calc-out").forEach((out) => out.textContent = "");
+      document.querySelectorAll(".applied").forEach((a) => a.classList.remove("show"));
+    });
+    document.getElementById("test").addEventListener("click", runTests);
+    els.arianaToggle.addEventListener("click", () => document.body.classList.toggle("ariana"));
+
+    fetchRates();
+    initCalculators();
+  </script>
+</body>
+</html>
